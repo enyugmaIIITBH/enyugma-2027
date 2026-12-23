@@ -297,6 +297,8 @@ export function App() {
     return (
       <main className="min-h-[100svh] w-full animate-in bg-katha-deep duration-700 fade-in">
         <TeamPage
+          isMuted={isMuted}
+          onToggleSound={handleToggleSound}
           onReturnToGate={handleReturnToGate}
           onOpenEvents={handleOpenEvents}
         />
@@ -309,6 +311,8 @@ export function App() {
       <main className="min-h-[100svh] w-full animate-in bg-katha-deep duration-700 fade-in">
         <EventPosterCarousel
           events={framedEvents}
+          isMuted={isMuted}
+          onToggleSound={handleToggleSound}
           onReturnToGate={handleReturnToGate}
           onOpenTeam={handleOpenTeam}
         />

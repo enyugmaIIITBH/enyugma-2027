@@ -1,5 +1,7 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { Volume2, VolumeX } from "lucide-react"
 import { ArchFrame } from "@/components/ArchFrame"
+import { Footer } from "@/components/Footer"
 import { TopBar } from "@/components/TopBar"
 
 export type TeamDepartment =
@@ -22,6 +24,8 @@ export interface TeamMember {
 
 interface TeamPageProps {
   members?: TeamMember[]
+  isMuted?: boolean
+  onToggleSound?: () => void
   onReturnToGate?: () => void
   onOpenEvents?: () => void
 }
@@ -145,8 +149,83 @@ const DEFAULT_MEMBERS: TeamMember[] = [
   },
 ]
 
+/**
+ * Wraps each jharokha portrait in a pointer-tracked 3D tilt with a springy
+ * wobble settle on exit, disabled automatically for coarse pointers or reduced motion.
+ */
+function WobbleArchCard({
+  wall,
+  children,
+}: {
+  wall: string
+  children: ReactNode
+}) {
+  const cardRef = useRef<HTMLDivElement | null>(null)
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false })
+  const [motionAllowed, setMotionAllowed] = useState(true)
+
+  useEffect(() => {
+    const mq = window.matchMedia(
+      "(prefers-reduced-motion: reduce), (pointer: coarse)"
+    )
+    const sync = () => setMotionAllowed(!mq.matches)
+    sync()
+    mq.addEventListener("change", sync)
+    return () => mq.removeEventListener("change", sync)
+  }, [])
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!motionAllowed || !cardRef.current) return
+    const rect = cardRef.current.getBoundingClientRect()
+    const nx = (e.clientX - rect.left) / rect.width - 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5
+    setTilt({
+      rx: Number((-ny * 14).toFixed(2)),
+      ry: Number((nx * 16).toFixed(2)),
+      active: true,
+    })
+  }
+
+  const resetTilt = () => {
+    setTilt({ rx: 0, ry: 0, active: false })
+  }
+
+  const transformStyle = motionAllowed
+    ? {
+        transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale3d(${
+          tilt.active ? "1.03, 1.03, 1.03" : "1, 1, 1"
+        })`,
+        transition: tilt.active
+          ? "transform 110ms ease-out, box-shadow 180ms ease-out"
+          : "transform 620ms cubic-bezier(0.22, 1.45, 0.36, 1), box-shadow 360ms ease-out",
+        boxShadow: tilt.active
+          ? `${(-tilt.ry * 0.6).toFixed(1)}px ${(tilt.rx * 0.6 + 10).toFixed(
+              1
+            )}px 0 #35090f`
+          : "5px 5px 0 #35090f",
+      }
+    : undefined
+
+  return (
+    <div
+      ref={cardRef}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetTilt}
+      onPointerCancel={resetTilt}
+      style={transformStyle}
+      className="will-change-transform"
+    >
+      <ArchFrame wall={wall} className="border-4 border-haldi">
+        {children}
+      </ArchFrame>
+    </div>
+  )
+}
+
 export function TeamPage({
   members = DEFAULT_MEMBERS,
+  isMuted = true,
+  onToggleSound,
   onReturnToGate,
   onOpenEvents,
 }: TeamPageProps) {
@@ -164,6 +243,22 @@ export function TeamPage({
         register
         className="sticky top-0 z-30"
         items={[
+          ...(onToggleSound
+            ? [
+                {
+                  label: isMuted ? "Sound off" : "Sound on",
+                  ariaLabel: isMuted ? "Turn sound on" : "Turn sound off",
+                  pressed: !isMuted,
+                  onClick: onToggleSound,
+                  iconOnly: true,
+                  icon: isMuted ? (
+                    <VolumeX aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Volume2 aria-hidden="true" className="size-4" />
+                  ),
+                },
+              ]
+            : []),
           ...(onOpenEvents ? [{ label: "Events", onClick: onOpenEvents }] : []),
           ...(onReturnToGate ? [{ label: "Gate", onClick: onReturnToGate }] : []),
         ]}
@@ -215,10 +310,7 @@ export function TeamPage({
         >
           {filtered.map((member, idx) => (
             <article key={member.id}>
-              <ArchFrame
-                wall={WALLS[member.frameTone ?? "gold"]}
-                className="border-4 border-haldi"
-              >
+              <WobbleArchCard wall={WALLS[member.frameTone ?? "gold"]}>
                 <img
                   src={member.photoUrl}
                   alt={member.name}
@@ -226,7 +318,7 @@ export function TeamPage({
                   decoding="async"
                   className="h-full w-full object-cover object-top"
                 />
-              </ArchFrame>
+              </WobbleArchCard>
 
               <h2 className="mt-4 font-heading text-3xl leading-tight text-haldi">
                 {member.name}
@@ -263,6 +355,13 @@ export function TeamPage({
           ))}
         </section>
       </main>
+
+      <Footer
+        onReturnToGate={onReturnToGate}
+        onOpenEvents={onOpenEvents}
+        isMuted={isMuted}
+        onToggleSound={onToggleSound}
+      />
     </div>
   )
 }

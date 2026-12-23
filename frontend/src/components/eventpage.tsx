@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react"
+import { Volume2, VolumeX } from "lucide-react"
 import { EventPoster } from "@/components/EventPosterArt"
+import { Footer } from "@/components/Footer"
 import { TopBar } from "@/components/TopBar"
 import { REGISTER_URL } from "@/data/exhibition"
 
@@ -23,6 +25,8 @@ export interface FramedEventPoster {
 interface EventPosterCarouselProps {
   events: FramedEventPoster[]
   initialIndex?: number
+  isMuted?: boolean
+  onToggleSound?: () => void
   onActiveChange?: (event: FramedEventPoster, index: number) => void
   onReturnToGate?: () => void
   onOpenTeam?: () => void
@@ -52,6 +56,8 @@ function isTbd(value?: string): boolean {
 export function EventPosterCarousel({
   events,
   initialIndex = 0,
+  isMuted = true,
+  onToggleSound,
   onActiveChange,
   onReturnToGate,
   onOpenTeam,
@@ -150,25 +156,41 @@ export function EventPosterCarousel({
   const stackStepPx = isCompact ? 38 : 58
 
   return (
-    <section
-      tabIndex={0}
-      onWheel={handleWheel}
-      onKeyDown={handleKeyDown}
-      aria-roledescription="carousel"
-      aria-label="Events"
-      className="flex h-[100svh] max-h-[100svh] w-full flex-col overflow-hidden bg-katha bg-[url(/textures/retro/patchwork.webp)] bg-cover bg-center text-katha-deep outline-none select-none"
-    >
-      <TopBar
-        navLabel="Main"
-        register
-        className="z-30 shrink-0"
-        items={[
-          ...(onOpenTeam ? [{ label: "Team", onClick: onOpenTeam }] : []),
-          ...(onReturnToGate
-            ? [{ label: "Gate", onClick: onReturnToGate }]
-            : []),
-        ]}
-      />
+    <div className="min-h-[100svh] w-full bg-katha">
+      <section
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        aria-roledescription="carousel"
+        aria-label="Events"
+        className="flex h-[100svh] max-h-[100svh] w-full flex-col overflow-hidden bg-katha bg-[url(/textures/retro/patchwork.webp)] bg-cover bg-center text-katha-deep outline-none select-none"
+      >
+        <TopBar
+          navLabel="Main"
+          register
+          className="z-30 shrink-0"
+          items={[
+            ...(onToggleSound
+              ? [
+                  {
+                    label: isMuted ? "Sound off" : "Sound on",
+                    ariaLabel: isMuted ? "Turn sound on" : "Turn sound off",
+                    pressed: !isMuted,
+                    onClick: onToggleSound,
+                    iconOnly: true,
+                    icon: isMuted ? (
+                      <VolumeX aria-hidden="true" className="size-4" />
+                    ) : (
+                      <Volume2 aria-hidden="true" className="size-4" />
+                    ),
+                  },
+                ]
+              : []),
+            ...(onOpenTeam ? [{ label: "Team", onClick: onOpenTeam }] : []),
+            ...(onReturnToGate
+              ? [{ label: "Gate", onClick: onReturnToGate }]
+              : []),
+          ]}
+        />
 
       {/* Ochre panel laid over the patchwork */}
       <div className="events-panel mx-3 my-3 flex min-h-0 flex-1 flex-col items-center border-[5px] border-katha bg-haldi bg-[repeating-conic-gradient(from_0deg_at_50%_38%,#f2b021_0_5deg,#efab1e_5deg_10deg)] px-3 pt-2 pb-2 outline-3 -outline-offset-[11px] outline-katha sm:mx-12 sm:my-6 sm:px-8 sm:pt-4">
@@ -190,6 +212,7 @@ export function EventPosterCarousel({
         </div>
 
         <div
+          onWheel={handleWheel}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
@@ -324,6 +347,14 @@ export function EventPosterCarousel({
           </div>
         </nav>
       </div>
-    </section>
+      </section>
+
+      <Footer
+        onReturnToGate={onReturnToGate}
+        onOpenTeam={onOpenTeam}
+        isMuted={isMuted}
+        onToggleSound={onToggleSound}
+      />
+    </div>
   )
 }
