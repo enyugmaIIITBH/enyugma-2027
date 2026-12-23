@@ -210,6 +210,13 @@ export function SanctuaryCanvas({
     const GatewallTextColour = textureLoader.load("textures/gate_wall_colour.jpg")
     const GatewallTextRoughness = textureLoader.load("textures/gate_wall_roughness.jpg")
 
+    const retroGateWallTex = textureLoader.load("textures/retro_gate_wall.png")
+    retroGateWallTex.colorSpace = THREE.SRGBColorSpace
+    retroGateWallTex.wrapS = THREE.RepeatWrapping
+    retroGateWallTex.wrapT = THREE.RepeatWrapping
+    retroGateWallTex.repeat.set(3, 3)
+    retroGateWallTex.anisotropy = 4
+
     const pillarBaseColor = textureLoader.load("textures/Flagstone_Floor_001_basecolor.png")
     const pillarNormal = textureLoader.load("textures/Flagstone_Floor_001_normal.png")
     const pillarRoughness = textureLoader.load("textures/Flagstone_Floor_001_roughness.png")
@@ -299,14 +306,12 @@ export function SanctuaryCanvas({
     // })
 
     const plasterMat = new THREE.MeshStandardMaterial({
-      map: wallTextures.colour,
+      map: retroGateWallTex,
       color: 0xffffff,
-      normalMap: wallTextures.normal,
-      bumpMap: stoneWallTex.bumpMap,
-      bumpScale: 0.07,
-      roughnessMap: wallTextures.roughness,
-      roughness: 0.88,
-      metalness: 0.06,
+      bumpMap: retroGateWallTex,
+      bumpScale: 0.025,
+      roughness: 0.94,
+      metalness: 0.02,
     })
 
   const stoneWallMat = new THREE.MeshStandardMaterial({
@@ -341,9 +346,9 @@ export function SanctuaryCanvas({
     })
 
     const agedTimberMat = new THREE.MeshStandardMaterial({
-      color: "#2e1e13",
-      roughness: 0.75,
-      metalness: 0.08,
+      color: "#7a3f1d",
+      roughness: 0.78,
+      metalness: 0.06,
     })
 
     const brassMat = new THREE.MeshStandardMaterial({
@@ -433,9 +438,9 @@ export function SanctuaryCanvas({
       })
 
       const sideEdgeMat = new THREE.MeshStandardMaterial({
-        color: "#223430",
-        roughness: 0.68,
-        metalness: 0.12,
+        color: "#223319",
+        roughness: 0.72,
+        metalness: 0.1,
       })
 
       const slab = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, leafHeight, 0.14), [
@@ -450,15 +455,6 @@ export function SanctuaryCanvas({
       slab.castShadow = true
       slab.receiveShadow = true
       pivot.add(slab)
-
-      const knockerX = side === "left" ? offsetX + 0.34 : offsetX - 0.34
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.11, 0.017, 12, 24),
-        brassMat
-      )
-      ring.position.set(knockerX, 2.02, 0.095)
-      ring.castShadow = true
-      pivot.add(ring)
 
       return pivot
     }
@@ -1279,6 +1275,7 @@ export function SanctuaryCanvas({
       GatewallTextColour.dispose()
       GatewallTextNormal.dispose()
       GatewallTextRoughness.dispose()
+      retroGateWallTex.dispose()
       pillarBaseColor.dispose()
       pillarNormal.dispose()
       pillarRoughness.dispose()

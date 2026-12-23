@@ -203,33 +203,31 @@ export function GateOverlay({
         </nav>
       </header>
 
-      {/* Bottom Threshold CTA */}
+      {/* Center Door CTA — title above knobs, buttons below knobs */}
       <main
-        className={`relative z-10 mx-auto mb-3 flex w-full max-w-xl flex-col items-center px-2 text-center transition-all duration-700 sm:mb-4 md:mb-6 ${
+        className={`pointer-events-none fixed inset-0 z-10 transition-all duration-700 ${
           isOpening ? "scale-[1.03] opacity-0" : "opacity-100"
         }`}
       >
-        <div className="w-full">
-          {/* <p className="text-[10px] tracking-[0.34em] text-amber-600/85 uppercase">
-            Step Through The Haveli Threshold
-          </p> */}
-
-          <h1 className="mt-2 font-heading text-3xl font-bold tracking-[0.14em] uppercase sm:text-5xl">
-            <span className="bg-linear-to-b from-amber-400 flex justify-center via-amber-600 to-amber-900 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(245,158,11,0.3)]">
-              <img className="h-32" src="/assets/enyugma-title.svg"/>
+        <div className="pointer-events-auto absolute inset-x-0 top-[42%] mx-auto flex w-full max-w-xl -translate-y-1/2 justify-center px-2 text-center">
+          <h1 className="font-heading text-3xl font-bold tracking-[0.14em] uppercase sm:text-5xl">
+            <span className="flex justify-center bg-linear-to-b from-amber-400 via-amber-600 to-amber-900 bg-clip-text text-transparent drop-shadow-[0_4px_24px_rgba(245,158,11,0.3)]">
+              <img className="h-24 sm:h-32" src="/assets/enyugma-title.svg" alt="Enyugma" />
             </span>
           </h1>
+        </div>
 
-          <div className="mt-4 flex flex-col items-stretch justify-center gap-2.5 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="pointer-events-auto absolute inset-x-0 top-[56%] mx-auto flex w-full max-w-xl flex-col items-center px-4 text-center sm:top-[57%]">
+          <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <Button
               type="button"
               size="lg"
               disabled={isOpening}
               onClick={() => onEnter(true)}
-              className="group h-11 w-full border border-amber-300/60 bg-linear-to-r from-amber-400 via-amber-600 to-amber-900 px-6 text-xs font-semibold tracking-[0.2em] text-stone-950 uppercase shadow-[0_0_32px_rgba(245,158,11,0.32)] transition-all hover:brightness-105 sm:w-auto"
+              className="group relative h-11 w-full cursor-pointer rounded-[2px] border-2 border-[#3b2110] bg-[#dfa135] bg-[radial-gradient(rgba(59,33,16,0.08)_1px,transparent_0)] bg-[length:6px_6px] px-7 text-xs font-bold tracking-[0.2em] text-[#2a160a] uppercase ring-1 ring-inset ring-[#f6d98c]/70 shadow-[4px_4px_0_#24130a,0_10px_22px_rgba(0,0,0,0.45)] transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-[#e8b048] hover:shadow-[5px_5px_0_#24130a,0_12px_26px_rgba(0,0,0,0.5)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#24130a] sm:w-auto"
             >
               Open the Doors
-              <ArrowRight className="ml-1.5 size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="ml-2 size-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
             </Button>
 
             <Button
@@ -238,27 +236,16 @@ export function GateOverlay({
               variant="outline"
               disabled={isOpening}
               onClick={() => onEnter(false)}
-              className="h-11 w-full border-white/20 bg-black/40 px-5 text-xs tracking-[0.18em] text-stone-100 uppercase hover:border-amber-200/45 hover:bg-black/65 hover:text-amber-100 sm:w-auto"
+              className="h-11 w-full cursor-pointer rounded-[2px] border-2 border-[#c8963e] bg-[#1f311b]/95 bg-[radial-gradient(rgba(244,226,188,0.06)_1px,transparent_0)] bg-[length:6px_6px] px-6 text-xs font-semibold tracking-[0.18em] text-[#f4e2bc] uppercase ring-1 ring-inset ring-[#f2d089]/25 shadow-[4px_4px_0_#10190d,0_10px_22px_rgba(0,0,0,0.45)] transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[#e0b254] hover:bg-[#273d22] hover:text-[#fff1cf] hover:shadow-[5px_5px_0_#10190d,0_12px_26px_rgba(0,0,0,0.5)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#10190d] sm:w-auto"
             >
               Enter Muted
             </Button>
           </div>
 
-          <div className="mt-4 flex items-center justify-center gap-2.5 text-[10px] tracking-[0.22em] text-stone-400 uppercase">
-            {/* <span
-              className={`inline-block size-1.5 rounded-full ${
-                isVideoReady
-                  ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
-                  : "animate-pulse bg-amber-300"
-              }`}
-            /> */}
-            {/* <span>
-              {isVideoReady
-                ? "Veranda & Film Stream Ready"
-                : "Warming Courtyard Reel…"}
-            </span> */}
-            <span className="hidden text-stone-600 sm:inline">·</span>
-            <span className="hidden sm:inline">Press Enter</span>
+          <div className="mt-3.5 hidden items-center justify-center sm:flex">
+            <span className="rounded-[2px] border border-[#c8963e]/45 bg-[#1a2617]/85 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.24em] text-[#ecd299] uppercase shadow-[2px_2px_0_rgba(16,25,13,0.8)]">
+              Press Enter
+            </span>
           </div>
         </div>
       </main>
