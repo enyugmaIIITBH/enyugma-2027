@@ -41,7 +41,7 @@ export function Footer({
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Calendar aria-hidden="true" className="size-4 shrink-0" />
-              November 2027
+              February 2027
             </span>
           </div>
         </div>
