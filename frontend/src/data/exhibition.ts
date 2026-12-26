@@ -426,6 +426,17 @@ export const FEST_EVENTS: FestEvent[] = [
 export const REGISTER_URL =
   "https://unstop.com/college-fests/enyugma-27-indian-institute-of-information-technology-iiit-bhagalpur-593879"
 
+/** Placeholder handles/links — replace with official ENYUGMA'27 URLs when finalized. */
+export const FOOTER_LINKS = {
+  schedule: "",
+  contact: "mailto:enyugma@iiitbh.ac.in",
+  sponsorship: "mailto:enyugma@iiitbh.ac.in?subject=ENYUGMA%202027%20Sponsorship",
+  instagram: "",
+  youtube: "",
+  linkedin: "",
+  email: "mailto:enyugma@iiitbh.ac.in",
+} as const
+
 export const FEST_DETAILS = {
   name: "ENYUGMA",
   edition: "EDITION III · 2027",
