@@ -3,7 +3,7 @@ import { ArchFrame } from "@/components/ArchFrame"
 import { Footer } from "@/components/Footer"
 import { TopBar } from "@/components/TopBar"
 
-export type TeamGroup = "Director" | "Faculty" | "Students"
+export type TeamGroup = "Our Patron" | "Faculty" | "Students"
 
 export interface TeamMember {
   id: string
@@ -39,8 +39,8 @@ const FILTERS = ["All", "Faculty", "Students"] as const
 
 /** What each filter shows, top to bottom. The Director comes with the faculty. */
 const SHOWS: Record<(typeof FILTERS)[number], TeamGroup[]> = {
-  All: ["Director", "Faculty", "Students"],
-  Faculty: ["Director", "Faculty"],
+  All: ["Our Patron", "Faculty", "Students"],
+  Faculty: ["Our Patron", "Faculty"],
   Students: ["Students"],
 }
 
@@ -69,8 +69,8 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     id: "d1",
     name: "Prof. Madhusudan Singh",
     role: "Director, IIIT Bhagalpur",
-    photoUrl:"/images/team/director.jpg",
-    group: "Director",
+    photoUrl:"/images/team/director.jpeg",
+    group: "Our Patron",
     frameTone: "bronze",
   },
   {
@@ -116,6 +116,20 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     socials: {
       email: "mailto:param.230102042@iiitbh.ac.in",
       linkedin: "https://www.linkedin.com/in/parampreet-singh-252782298",
+      github: "#",
+    },
+  },
+  {
+    id: "21",
+    name: "Aditya Anand",
+    role: "VP Gymkhana",
+    group: "Students",
+    photoUrl:
+      "/images/team/Aditya-anand.jpeg",
+    frameTone: "bronze",
+    socials: {
+      email: "mailto:vp.gymkhana@iiitbh.ac.in",
+      // linkedin: "https://www.linkedin.com/in/parampreet-singh-252782298",
       github: "#",
     },
   },
@@ -172,8 +186,8 @@ const DEFAULT_MEMBERS: TeamMember[] = [
 
     frameTone: "walnut",
     socials: {
-      email: "mailto:gs.hab@iiitbh.ac.in",
-      linkedin: "https://www.linkedin.com/in/21devansh02",
+      email: "mailto:naman.240101219@iiitbh.ac.in",
+      linkedin: "https://www.linkedin.com/in/naman-kumar-a068972b2",
       github: "#",
     },    
   },
@@ -233,7 +247,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
   {
     id: "15",
     name: "Shreyansh Diwakar",
-    role: "Social Media Lead",
+    role: "Registration Lead",
     group: "Students",
     photoUrl: "/images/team/shreyansh-diwakar.webp",
     frameTone: "walnut",
@@ -253,7 +267,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     },
   },
   {
-    id: "16",
+    id: "17",
     name: "Sahil Kumar",
     role: "Design Team Lead",
     group: "Students",
@@ -264,8 +278,28 @@ const DEFAULT_MEMBERS: TeamMember[] = [
       linkedin: "https://www.linkedin.com/in/kumar-sahil-sonal-0061bh",
     },
   },
-
-
+  {
+    id: "18",
+    name: "Krish Shukla",
+    role: "Visuals Lead",
+    group: "Students",
+    photoUrl: "/images/team/krish-shukla.jpeg",
+    frameTone: "bronze",
+    socials: {
+      email: "mailto:sarvagya.240103103@iiitbh.ac.in",
+    },
+  },
+  {
+    id: "19",
+    name: "Atyadik Anand",
+    role: "Ground Team Lead",
+    group: "Students",
+    photoUrl: "/images/team/adtyadik.jpeg",
+    frameTone: "bronze",
+    socials: {
+      email: "mailto:sarvagya.240103103@iiitbh.ac.in",
+    },
+  },
     // It needs to be discussed with Enyugma Head if 2nd yr has to be added on Team Page,
     // currently the scope of team page is till Team Leads Only.
 
@@ -338,13 +372,13 @@ const DEFAULT_MEMBERS: TeamMember[] = [
 ]
 
 const COLUMNS: Record<TeamGroup, string> = {
-  Director: "",
+  'Our Patron': "",
   Faculty: "gap-x-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6",
   Students: "gap-x-10 sm:grid-cols-2 lg:grid-cols-3",
 }
 
 const VARIANTS: Partial<Record<TeamGroup, MemberCardProps["variant"]>> = {
-  Director: "feature",
+  'Our Patron': "feature",
   Faculty: "compact",
 }
 
