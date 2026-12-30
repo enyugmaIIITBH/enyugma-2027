@@ -111,7 +111,7 @@ export function PastGlimpses({ photos }: PastGlimpsesProps) {
                       >
                         <img
                           src={photo.src}
-                          alt=""
+                          alt={`${photo.title} at Enyugma ${photo.year}, IIIT Bhagalpur`}
                           loading="lazy"
                           decoding="async"
                           style={{ objectPosition: photo.focus }}

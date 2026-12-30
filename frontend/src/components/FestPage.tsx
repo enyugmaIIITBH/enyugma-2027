@@ -4,14 +4,25 @@ import {
   EventPosterCarousel,
   type FramedEventPoster,
 } from "@/components/eventpage"
+import { EventIndex } from "@/components/EventIndex"
 import { Footer } from "@/components/Footer"
 import { PastGlimpses } from "@/components/PastGlimpses"
 import { Sponsors } from "@/components/Sponsors"
 import { TopBar } from "@/components/TopBar"
+import { FEST_EVENTS } from "@/data/exhibition"
 import { GALLERY_PHOTOS } from "@/data/gallery"
 import { PAST_SPONSORS, SPONSOR_CONTACTS } from "@/data/sponsors"
 
 export type FestSection = "events" | "glimpses" | "sponsors"
+
+export const festPath = (section: FestSection) =>
+  section === "events" ? "/events" : `/events#${section}`
+
+export function sectionFromHash(hash: string): FestSection {
+  return hash === "#glimpses" || hash === "#sponsors"
+    ? (hash.slice(1) as FestSection)
+    : "events"
+}
 
 interface FestPageProps {
   events: FramedEventPoster[]
@@ -37,6 +48,8 @@ export function FestPage({
     document.getElementById(section)?.scrollIntoView({
       behavior: smooth && !reduced ? "smooth" : "instant",
     })
+    // Keep the address shareable without filling up the Back button
+    window.history.replaceState(null, "", festPath(section))
   }, [])
 
   // A frame later, once the app has put the new page at its top
@@ -81,10 +94,18 @@ export function FestPage({
         register
         className="sticky top-0 z-30"
         items={[
-          { label: "Glimpses", onClick: () => goTo("glimpses") },
-          { label: "Sponsors", onClick: () => goTo("sponsors") },
-          { label: "Team", onClick: onOpenTeam },
-          { label: "Gate", onClick: onReturnToGate },
+          {
+            label: "Glimpses",
+            href: festPath("glimpses"),
+            onClick: () => goTo("glimpses"),
+          },
+          {
+            label: "Sponsors",
+            href: festPath("sponsors"),
+            onClick: () => goTo("sponsors"),
+          },
+          { label: "Team", href: "/team", onClick: onOpenTeam },
+          { label: "Gate", href: "/", onClick: onReturnToGate },
         ]}
       />
 
@@ -100,6 +121,7 @@ export function FestPage({
         </button>
       </div>
 
+      <EventIndex events={FEST_EVENTS} />
       <PastGlimpses photos={GALLERY_PHOTOS} />
       <Sponsors sponsors={PAST_SPONSORS} contacts={SPONSOR_CONTACTS} />
 

@@ -1,4 +1,5 @@
 import { FOOTER_LINKS, REGISTER_URL } from "@/data/exhibition"
+import { onPlainClick } from "@/lib/navigation"
 
 interface FooterProps {
   onReturnToGate?: () => void
@@ -51,6 +52,19 @@ function FooterLink({ item }: { item: FooterLinkItem }) {
     />
   )
 
+  if (item.onClick && item.href) {
+    return (
+      <a
+        href={item.href}
+        onClick={onPlainClick(item.onClick)}
+        className={LINK_CLASS}
+      >
+        {diamond}
+        <span>{item.label}</span>
+      </a>
+    )
+  }
+
   if (item.onClick) {
     return (
       <button type="button" onClick={item.onClick} className={LINK_CLASS}>
@@ -96,19 +110,27 @@ export function Footer({
   onOpenSponsors,
 }: FooterProps) {
   const navigateLinks: FooterLinkItem[] = [
-    { label: "The Gate", onClick: onReturnToGate },
-    { label: "Events", onClick: onOpenEvents },
-    { label: "Past Glimpses", onClick: onOpenGlimpses },
-    { label: "Team", onClick: onOpenTeam },
+    { label: "The Gate", href: "/", onClick: onReturnToGate },
+    { label: "Events", href: "/events", onClick: onOpenEvents },
+    {
+      label: "Past Glimpses",
+      href: "/events#glimpses",
+      onClick: onOpenGlimpses,
+    },
+    { label: "Team", href: "/team", onClick: onOpenTeam },
     // { label: "Schedule", href: FOOTER_LINKS.schedule || undefined },
   ]
 
   const connectLinks: FooterLinkItem[] = [
-    { label: "Contact Us", href: FOOTER_LINKS.contact, onClick: onOpenSponsors, },
+    {
+      label: "Contact Us",
+      href: "/events#sponsors",
+      onClick: onOpenSponsors,
+    },
     {
       label: "Past Sponsors",
+      href: "/events#sponsors",
       onClick: onOpenSponsors,
-      href: FOOTER_LINKS.sponsorship,
     },
   ]
 

@@ -496,9 +496,9 @@ export function TeamPage({
         register
         className="sticky top-0 z-30"
         items={[
-          ...(onOpenEvents ? [{ label: "Events", onClick: onOpenEvents }] : []),
+          ...(onOpenEvents ? [{ label: "Events", href: "/events", onClick: onOpenEvents }] : []),
           ...(onReturnToGate
-            ? [{ label: "Gate", onClick: onReturnToGate }]
+            ? [{ label: "Gate", href: "/", onClick: onReturnToGate }]
             : []),
         ]}
       />

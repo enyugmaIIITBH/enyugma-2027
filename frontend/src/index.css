@@ -503,6 +503,10 @@
   .gate-cta h1 img {
     width: 11rem;
   }
+  .gate-cta .gate-facts {
+    margin-top: 0.5rem;
+    font-size: 0.95rem;
+  }
   .gate-cta > div {
     margin-top: 0.75rem;
     max-width: none;

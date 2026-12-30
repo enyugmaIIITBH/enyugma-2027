@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { Volume2, VolumeX } from "lucide-react"
 import type { GatePhase } from "@/components/SanctuaryCanvas"
 import { TopBar } from "@/components/TopBar"
+import { FEST_DETAILS } from "@/data/exhibition"
 
 interface GateOverlayProps {
   gatePhase: GatePhase
@@ -67,8 +68,8 @@ export function GateOverlay({
                 <Volume2 aria-hidden="true" className="size-4" />
               ),
             },
-            { label: "Team", onClick: onOpenTeam },
-            { label: "Events", onClick: onOpenEvents },
+            { label: "Team", href: "/team", onClick: onOpenTeam },
+            { label: "Events", href: "/events", onClick: onOpenEvents },
           ]}
         />
       </div>
@@ -85,6 +86,12 @@ export function GateOverlay({
             alt="Enyugma 2027"
           />
         </h1>
+
+        <p className="gate-facts mt-5 rounded-[4px] bg-katha-deep px-4 pt-2 pb-1.5 font-heading text-base leading-snug text-malai sm:text-lg">
+          Techno-cultural fest of IIIT Bhagalpur
+          <br />
+          <span className="text-haldi">{FEST_DETAILS.dates}</span>
+        </p>
 
         <div className="mt-6 flex w-full max-w-xs flex-col items-stretch justify-center gap-4 sm:max-w-none sm:flex-row sm:items-center">
           <button

@@ -441,6 +441,10 @@ export const FEST_DETAILS = {
   name: "ENYUGMA",
   edition: "EDITION III · 2027",
   institution: "IIIT BHAGALPUR",
+  dates: "19–21 February 2027",
+  /** First and last day, for search engines */
+  startDate: "2027-02-19",
+  endDate: "2027-02-21",
   tagline: "Where heritage corridors meet algorithmic futures",
   summary:
     "Three nocturnal days of flagship hackathons, autonomous robotics, indie soundstages, and cultural showcases inside an atmospheric sanctuary.",

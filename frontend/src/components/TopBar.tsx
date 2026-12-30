@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Menu, X } from "lucide-react"
 import { REGISTER_URL } from "@/data/exhibition"
+import { onPlainClick } from "@/lib/navigation"
 
 export interface TopBarItem {
   label: string
   onClick: () => void
+  /** Set when this goes to a page, so it is a real link */
+  href?: string
   icon?: ReactNode
   /** Keep only the icon visible when the bar is narrow */
   iconOnly?: boolean
@@ -29,21 +32,41 @@ function ItemButton({
   compact?: boolean
   onDone?: () => void
 }) {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        onDone?.()
-        item.onClick()
-      }}
-      aria-label={item.ariaLabel}
-      aria-pressed={item.pressed}
-      className="plate plate-malai"
-    >
+  const content = (
+    <>
       {item.icon}
       <span className={compact && item.iconOnly ? "hidden md:inline" : ""}>
         {item.label}
       </span>
+    </>
+  )
+  const go = () => {
+    onDone?.()
+    item.onClick()
+  }
+
+  if (item.href) {
+    return (
+      <a
+        href={item.href}
+        onClick={onPlainClick(go)}
+        aria-label={item.ariaLabel}
+        className="plate plate-malai"
+      >
+        {content}
+      </a>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={go}
+      aria-label={item.ariaLabel}
+      aria-pressed={item.pressed}
+      className="plate plate-malai"
+    >
+      {content}
     </button>
   )
 }

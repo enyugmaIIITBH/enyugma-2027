@@ -2,9 +2,17 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>ENYUGMA 2027 — IIIT Bhagalpur Techno-Cultural Fest</title>
+    <!--seo-->
+    <!-- Replaced for each page when the site is built: see src/lib/seo.ts -->
+    <title>Enyugma 2027 | Techno-Cultural Fest of IIIT Bhagalpur</title>
+    <meta name="description" content="" />
+    <link rel="canonical" href="/" />
+    <!--/seo-->
     <meta name="theme-color" content="#5a1420" />
     <link
       rel="preload"
@@ -16,6 +24,8 @@
   </head>
   <body class="bg-katha-deep text-malai antialiased selection:bg-haldi selection:text-katha-deep">
 
+    <!--boot-->
+    <noscript><style>#boot-preloader { display: none !important }</style></noscript>
     <div
       id="boot-preloader"
       aria-live="polite"
@@ -43,7 +53,9 @@
       </span>
     </div>
 
-        <div id="root"></div>
+    <!--/boot-->
+
+    <div id="root"></div>
 
 
     <script type="module" src="/src/main.tsx"></script>

@@ -28,20 +28,42 @@ import { AlleyIntroTexts } from "@/components/AlleyIntroTexts"
 import { WalkHints } from "@/components/WalkHints"
 import { SanctuaryPreloader } from "@/components/SanctuaryLoader"
 import type { FramedEventPoster } from "@/components/eventpage"
-import { FestPage, type FestSection } from "@/components/FestPage"
+import {
+  FestPage,
+  festPath,
+  sectionFromHash,
+  type FestSection,
+} from "@/components/FestPage"
+import { SceneBoundary } from "@/components/SceneBoundary"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { TeamPage } from "./components/teampage"
+import { pushPath } from "@/lib/navigation"
+import { applyPageMeta, routeFromPath, type Route } from "@/lib/seo"
 import { FILM_STOP, WALK_END, WALK_VH, type FilmState } from "@/lib/walk"
 
-export function App() {
+interface AppProps {
+  /** The page asked for, from the address */
+  initialRoute?: Route
+}
+
+export function App({ initialRoute = "gate" }: AppProps) {
   const [gatePhase, setGatePhase] = useState<GatePhase>("closed")
-  const [showEventPage, setShowEventPage] = useState(false)
-  const [showTeamPage, setShowTeamPage] = useState(false)
+  const [showEventPage, setShowEventPage] = useState(initialRoute === "events")
+  const [showTeamPage, setShowTeamPage] = useState(initialRoute === "team")
+  /** This browser cannot draw the 3D corridor */
+  const [sceneFailed, setSceneFailed] = useState(false)
   /** Where on the events page to arrive, and whether through the corridor */
   const [festEntry, setFestEntry] = useState<{
     section: FestSection
     walkedIn: boolean
-  }>({ section: "events", walkedIn: false })
+  }>(() => ({
+    section:
+      typeof window === "undefined"
+        ? "events"
+        : sectionFromHash(window.location.hash),
+    walkedIn: false,
+  }))
+  const atGate = !showEventPage && !showTeamPage
   const [isLoaderMounted, setIsLoaderMounted] = useState(true)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [forceReady, setForceReady] = useState(false)
@@ -89,7 +111,7 @@ export function App() {
 
   // Advance progress asynchronously up to 90% while scene & video warm up
   useEffect(() => {
-    if (!isLoaderMounted || sceneReady) return
+    if (!atGate || !isLoaderMounted || sceneReady) return
     const tickId = window.setInterval(() => {
       setLoadingProgress((prev) => {
         if (prev >= 90) return prev
@@ -106,7 +128,7 @@ export function App() {
       window.clearInterval(tickId)
       window.clearTimeout(fallbackId)
     }
-  }, [isLoaderMounted, sceneReady])
+  }, [atGate, isLoaderMounted, sceneReady])
 
   const handleLoaderComplete = useCallback(() => {
     setIsLoaderMounted(false)
@@ -177,6 +199,7 @@ export function App() {
         setFilmState("playing")
       }
       if (nextScroll >= WALK_END) {
+        pushPath("/events")
         setFestEntry({ section: "events", walkedIn: true })
         setShowEventPage(true)
       }
@@ -249,18 +272,38 @@ export function App() {
 
   const handleFirstLook = useCallback(() => setHasLooked(true), [])
 
-  const handleEnter = useCallback(async (withSound: boolean) => {
-    setShowEventPage(false)
+  const openFest = useCallback((section: FestSection) => {
+    pushPath(festPath(section))
+    setFestEntry({ section, walkedIn: false })
     setShowTeamPage(false)
-    setIsMuted(!withSound)
-    setGatePhase("opening")
-    if (audioRef.current) {
-      await audioRef.current.start(withSound)
-      if (withSound) {
-        audioRef.current.playGateOpenChime()
-      }
-    }
+    setShowEventPage(true)
   }, [])
+
+  const handleSceneFail = useCallback(() => {
+    setSceneFailed(true)
+    setForceReady(true)
+  }, [])
+
+  const handleEnter = useCallback(
+    async (withSound: boolean) => {
+      // No corridor to walk through, so the doors open straight onto the events
+      if (sceneFailed) {
+        openFest("events")
+        return
+      }
+      setShowEventPage(false)
+      setShowTeamPage(false)
+      setIsMuted(!withSound)
+      setGatePhase("opening")
+      if (audioRef.current) {
+        await audioRef.current.start(withSound)
+        if (withSound) {
+          audioRef.current.playGateOpenChime()
+        }
+      }
+    },
+    [openFest, sceneFailed]
+  )
 
   const handleToggleSound = useCallback(async () => {
     const nextMuted = !isMuted
@@ -279,22 +322,17 @@ export function App() {
     setScrollProgress(0)
   }, [])
 
-  const openFest = useCallback((section: FestSection) => {
-    setFestEntry({ section, walkedIn: false })
-    setShowTeamPage(false)
-    setShowEventPage(true)
-  }, [])
-
   const handleOpenEvents = useCallback(() => openFest("events"), [openFest])
   const handleOpenGlimpses = useCallback(() => openFest("glimpses"), [openFest])
   const handleOpenSponsors = useCallback(() => openFest("sponsors"), [openFest])
 
   const handleOpenTeam = useCallback(() => {
+    pushPath("/team")
     setShowEventPage(false)
     setShowTeamPage(true)
   }, [])
 
-  const handleReturnToGate = useCallback(() => {
+  const showGate = useCallback(() => {
     setShowEventPage(false)
     setShowTeamPage(false)
     setFilmState("waiting")
@@ -304,16 +342,45 @@ export function App() {
     setGatePhase("closed")
   }, [])
 
+  const handleReturnToGate = useCallback(() => {
+    pushPath("/")
+    showGate()
+  }, [showGate])
+
+  // Back and Forward move between the gate, the events and the team
+  useEffect(() => {
+    window.history.scrollRestoration = "manual"
+    const onPopState = () => {
+      const route = routeFromPath(window.location.pathname)
+      if (route === "gate") {
+        showGate()
+        return
+      }
+      setFestEntry({
+        section: sectionFromHash(window.location.hash),
+        walkedIn: false,
+      })
+      setShowEventPage(route === "events")
+      setShowTeamPage(route === "team")
+    }
+    window.addEventListener("popstate", onPopState)
+    return () => window.removeEventListener("popstate", onPopState)
+  }, [showGate])
+
+  useEffect(() => {
+    applyPageMeta(showTeamPage ? "team" : showEventPage ? "events" : "gate")
+  }, [showEventPage, showTeamPage])
+
   if (showTeamPage) {
     return (
-      <main className="min-h-[100svh] w-full animate-in bg-katha-deep duration-700 fade-in">
+      <div className="min-h-[100svh] w-full animate-in bg-katha-deep duration-700 fade-in">
         <TeamPage
           onReturnToGate={handleReturnToGate}
           onOpenEvents={handleOpenEvents}
           onOpenGlimpses={handleOpenGlimpses}
           onOpenSponsors={handleOpenSponsors}
         />
-      </main>
+      </div>
     )
   }
 
@@ -342,22 +409,32 @@ export function App() {
           />
         )}
 
-        <Suspense fallback={null}>
-          <SanctuaryCanvas
-            gatePhase={gatePhase}
-            scrollProgressRef={scrollProgressRef}
-            activeReel={activeReel}
-            paintings={paintings}
-            filmState={filmState}
-            isMuted={isMuted}
-            onGateOpened={handleGateOpened}
-            onGateClosed={handleGateClosed}
-            onTelemetry={setTelemetry}
-            onFilmEnd={handleFilmEnd}
-            onFirstLook={handleFirstLook}
-            onLookAway={setLookingAway}
-          />
-        </Suspense>
+        <SceneBoundary
+          onFail={handleSceneFail}
+          fallback={
+            <div
+              aria-hidden="true"
+              className="fixed inset-0 bg-katha-deep bg-[url(/textures/retro/facade.webp)] bg-cover bg-bottom"
+            />
+          }
+        >
+          <Suspense fallback={null}>
+            <SanctuaryCanvas
+              gatePhase={gatePhase}
+              scrollProgressRef={scrollProgressRef}
+              activeReel={activeReel}
+              paintings={paintings}
+              filmState={filmState}
+              isMuted={isMuted}
+              onGateOpened={handleGateOpened}
+              onGateClosed={handleGateClosed}
+              onTelemetry={setTelemetry}
+              onFilmEnd={handleFilmEnd}
+              onFirstLook={handleFirstLook}
+              onLookAway={setLookingAway}
+            />
+          </Suspense>
+        </SceneBoundary>
 
         <GateOverlay
           gatePhase={gatePhase}

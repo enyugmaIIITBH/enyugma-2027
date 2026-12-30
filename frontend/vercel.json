@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/(about|home)", "destination": "/", "permanent": true },
+    {
+      "source": "/(schedule|events/.+)",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/(gallery|glimpses)",
+      "destination": "/events#glimpses",
+      "permanent": true
+    },
+    {
+      "source": "/(sponsors|sponsorship|contact)",
+      "destination": "/events#sponsors",
+      "permanent": true
+    },
+    { "source": "/teams", "destination": "/team", "permanent": true }
+  ]
+}
