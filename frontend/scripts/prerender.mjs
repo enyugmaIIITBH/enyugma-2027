@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const dist = resolve(root, process.env.PRERENDER_DIST ?? "dist")
 const server = resolve(root, process.env.PRERENDER_SSR ?? "dist-ssr")
 
-const { render, headFor, sitemap, PAGES, ROUTES } = await import(
+const { render, headFor, llmsTxt, sitemap, PAGES, ROUTES } = await import(
   pathToFileURL(resolve(server, "entry-server.js")).href
 )
 
@@ -48,6 +48,7 @@ for (const route of ROUTES) {
   console.log(`prerendered ${PAGES[route].path}`)
 }
 
+await writeFile(resolve(dist, "llms.txt"), llmsTxt())
 await writeFile(
   resolve(dist, "sitemap.xml"),
   sitemap(new Date().toISOString().slice(0, 10))

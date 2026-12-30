@@ -14,6 +14,7 @@ import {
 } from "@/lib/webgl/retroCorridor"
 import { createLookAround } from "@/lib/lookAround"
 import { FILM_STOP, type FilmState } from "@/lib/walk"
+import { isSoftwareRendered } from "@/lib/webgl/softwareRenderer"
 import { renderProceduralVideoFrame } from "@/lib/webgl/proceduralAssets"
 import {
   burningPaperFragmentShader,
@@ -140,6 +141,12 @@ export function SanctuaryCanvas({
       powerPreference: "high-performance",
       alpha: false,
     })
+    if (isSoftwareRendered(renderer.getContext())) {
+      renderer.dispose()
+      renderer.forceContextLoss()
+      // SceneBoundary catches this and shows a still of the gate
+      throw new Error("No graphics card for the 3D corridor")
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxPixelRatio))
     renderer.setSize(container.clientWidth, container.clientHeight)
     renderer.toneMapping = THREE.NeutralToneMapping // keeps painted colours saturated
@@ -368,7 +375,8 @@ export function SanctuaryCanvas({
     videoEl.playsInline = true
     videoEl.muted = true
     videoEl.loop = false
-    videoEl.preload = "auto"
+    // Only its length for now; the film itself waits until the doors open
+    videoEl.preload = "metadata"
 
     const videoTexture = new THREE.VideoTexture(videoEl)
     videoTexture.colorSpace = THREE.SRGBColorSpace
@@ -659,6 +667,7 @@ export function SanctuaryCanvas({
     let activeTimeline: gsap.core.Timeline | null = null
 
     const triggerOpenGate = () => {
+      videoEl.preload = "auto"
       activeTimeline?.kill()
       activeTimeline = gsap.timeline({
         onComplete: () => {
@@ -1034,6 +1043,7 @@ export function SanctuaryCanvas({
       className={`fixed inset-0 z-0 h-lvh touch-pan-y bg-[#2a0f2e] select-none ${
         gatePhase === "entered" ? "cursor-grab" : ""
       }`}
+      role="img"
       aria-label="Walk-through 3D corridor of a painted haveli and cinema"
     />
   )

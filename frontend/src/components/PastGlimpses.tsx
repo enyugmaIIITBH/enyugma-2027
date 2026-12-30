@@ -110,7 +110,7 @@ export function PastGlimpses({ photos }: PastGlimpsesProps) {
                         className={`quilt-photo group relative overflow-hidden ${shape}`}
                       >
                         <img
-                          src={photo.src}
+                          src={photo.thumb}
                           alt={`${photo.title} at Enyugma ${photo.year}, IIIT Bhagalpur`}
                           loading="lazy"
                           decoding="async"

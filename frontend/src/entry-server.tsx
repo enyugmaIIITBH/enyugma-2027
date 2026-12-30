@@ -4,7 +4,7 @@ import App from "./App"
 import { HomeSummary } from "./components/HomeSummary"
 import type { Route } from "./lib/seo"
 
-export { headFor, PAGES, ROUTES, sitemap } from "./lib/seo"
+export { headFor, llmsTxt, PAGES, ROUTES, sitemap } from "./lib/seo"
 
 /** Run once per page at build time by scripts/prerender.mjs. */
 export function render(route: Route): string {

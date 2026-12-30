@@ -12,7 +12,6 @@ export interface TopBarItem {
   /** Keep only the icon visible when the bar is narrow */
   iconOnly?: boolean
   ariaLabel?: string
-  pressed?: boolean
 }
 
 interface TopBarProps {
@@ -63,7 +62,6 @@ function ItemButton({
       type="button"
       onClick={go}
       aria-label={item.ariaLabel}
-      aria-pressed={item.pressed}
       className="plate plate-malai"
     >
       {content}
@@ -125,6 +123,8 @@ export function TopBar({
             <img
               className="topbar-logo w-auto shrink-0"
               src="/assets/enyugma-title.svg"
+              width={294}
+              height={92}
               alt="Enyugma"
             />
             <span className="hidden truncate pt-1 font-heading text-lg text-malai lg:inline">

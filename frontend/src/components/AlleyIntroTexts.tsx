@@ -264,8 +264,8 @@ export function AlleyIntroTexts({
           items={[
             {
               label: isMuted ? "Sound off" : "Sound on",
-              ariaLabel: isMuted ? "Turn sound on" : "Turn sound off",
-              pressed: !isMuted,
+              // Starts with the visible words, so voice control can find it
+              ariaLabel: isMuted ? "Sound off, turn on" : "Sound on, turn off",
               onClick: onToggleSound,
               iconOnly: true,
               icon: isMuted ? (
@@ -301,6 +301,8 @@ export function AlleyIntroTexts({
               <img
                 className="h-auto w-[min(84vw,34rem)] drop-shadow-[0_8px_0_rgba(53,9,15,0.6)]"
                 src="/assets/enyugma-title.svg"
+                width={294}
+                height={92}
                 alt={FEST_DETAILS.name}
               />
             </h1>

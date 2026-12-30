@@ -412,10 +412,17 @@ export function App({ initialRoute = "gate" }: AppProps) {
         <SceneBoundary
           onFail={handleSceneFail}
           fallback={
-            <div
-              aria-hidden="true"
-              className="fixed inset-0 bg-katha-deep bg-[url(/textures/retro/facade.webp)] bg-cover bg-bottom"
-            />
+            <picture>
+              <source
+                media="(max-aspect-ratio: 3/4)"
+                srcSet="/assets/gate-tall.webp"
+              />
+              <img
+                src="/assets/gate-wide.webp"
+                alt=""
+                className="fixed inset-0 h-lvh w-full object-cover"
+              />
+            </picture>
           }
         >
           <Suspense fallback={null}>

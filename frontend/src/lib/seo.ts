@@ -1,4 +1,9 @@
-import { FEST_DETAILS, FEST_EVENTS, FOOTER_LINKS } from "@/data/exhibition"
+import {
+  FEST_DETAILS,
+  FEST_EVENTS,
+  FOOTER_LINKS,
+  REGISTER_URL,
+} from "@/data/exhibition"
 
 /** The one official address. Search engines are told to ignore any other. */
 export const SITE_URL = "https://enyugma.iiitbh.ac.in"
@@ -173,6 +178,33 @@ export function headFor(route: Route): string {
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<script type="application/ld+json">${graph}</script>`,
   ].join("\n    ")
+}
+
+/** A plain summary of the site for AI assistants: https://llmstxt.org */
+export function llmsTxt(): string {
+  const events = FEST_EVENTS.map((e) => {
+    const facts = [e.category, e.format, `prizes: ${e.prizePool}`]
+      .filter((v) => !v.toUpperCase().includes("TBD"))
+      .join("; ")
+    return `- ${e.title} (${facts}): ${e.description}`
+  })
+  return `# Enyugma 2027
+
+> ${PAGES.gate.description}
+
+- Dates: ${FEST_DETAILS.dates}
+- Venue: IIIT Bhagalpur, Sabour, Bhagalpur, Bihar 813210, India
+- Contact: enyugma@iiitbh.ac.in
+
+## Pages
+
+${ROUTES.map((r) => `- [${PAGES[r].title}](${absolute(PAGES[r].path)}): ${PAGES[r].description}`).join("\n")}
+- [Register on Unstop](${REGISTER_URL}): Registration for the fest and its events.
+
+## Events
+
+${events.join("\n")}
+`
 }
 
 export function sitemap(lastmod: string): string {

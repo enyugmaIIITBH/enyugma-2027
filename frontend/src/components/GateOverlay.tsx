@@ -58,8 +58,8 @@ export function GateOverlay({
           items={[
             {
               label: isMuted ? "Sound off" : "Sound on",
-              ariaLabel: isMuted ? "Turn sound on" : "Turn sound off",
-              pressed: !isMuted,
+              // Starts with the visible words, so voice control can find it
+              ariaLabel: isMuted ? "Sound off, turn on" : "Sound on, turn off",
               onClick: onToggleSound,
               iconOnly: true,
               icon: isMuted ? (
@@ -83,6 +83,8 @@ export function GateOverlay({
           <img
             className="h-auto w-[min(76vw,25rem)] drop-shadow-[0_6px_0_rgba(53,9,15,0.55)]"
             src="/assets/enyugma-title.svg"
+            width={294}
+            height={92}
             alt="Enyugma 2027"
           />
         </h1>
