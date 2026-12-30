@@ -1,19 +1,18 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { ArchFrame } from "@/components/ArchFrame"
 import { Footer } from "@/components/Footer"
 import { TopBar } from "@/components/TopBar"
 
-export type TeamDepartment =
-  "Core" | "Technical" | "Design" | "Cultural" |  "Hospitality/accommodation"| "Content" | "Social Media" | "PR and Marketing"
+export type TeamGroup = "Director" | "Faculty" | "Students"
 
 export interface TeamMember {
   id: string
   name: string
   role: string
-  department: TeamDepartment
-  photoUrl: string
+  group: TeamGroup
+  /** Portrait, ideally 3:4. Without one the arch shows initials. */
+  photoUrl?: string
   frameTone?: "gold" | "walnut" | "bronze"
-  showInCore?: boolean
   bio?: string
   socials?: {
     email?: string
@@ -26,6 +25,8 @@ interface TeamPageProps {
   members?: TeamMember[]
   onReturnToGate?: () => void
   onOpenEvents?: () => void
+  onOpenGlimpses?: () => void
+  onOpenSponsors?: () => void
 }
 
 const WALLS = {
@@ -34,18 +35,24 @@ const WALLS = {
   bronze: "#0f7365",
 } satisfies Record<NonNullable<TeamMember["frameTone"]>, string>
 
-const DEPARTMENTS: TeamDepartment[] = [
-  "Core",
-  "Technical",
-  "Design",
-  "Cultural",
-  "Hospitality/accommodation",
-  "Content",
-  "Social Media",
-  "PR and Marketing",
-]
+const FILTERS = ["All", "Faculty", "Students"] as const
 
-const CORE_LEAD_PATTERN = /\b(lead|coordinator|general secretary)\b/i
+/** What each filter shows, top to bottom. The Director comes with the faculty. */
+const SHOWS: Record<(typeof FILTERS)[number], TeamGroup[]> = {
+  All: ["Director", "Faculty", "Students"],
+  Faculty: ["Director", "Faculty"],
+  Students: ["Students"],
+}
+
+function initials(name: string): string {
+  const words = name
+    .replace(/^(Dr|Prof)\.\s+/, "")
+    .trim()
+    .split(/\s+/)
+  return [words[0], words.length > 1 ? words[words.length - 1] : ""]
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("")
+}
 
 function optimizePhotoUrl(url: string): string {
   if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) {
@@ -59,10 +66,50 @@ function optimizePhotoUrl(url: string): string {
 
 const DEFAULT_MEMBERS: TeamMember[] = [
   {
+    id: "d1",
+    name: "Prof. Madhusudan Singh",
+    role: "Director, IIIT Bhagalpur",
+    photoUrl:"/images/team/director.jpg",
+    group: "Director",
+    frameTone: "bronze",
+  },
+  {
+    id: "f3",
+    name: "Dr. Dheeraj K. Sinha",
+    role: "Associate Dean, Student Welfare",
+    group: "Faculty",
+    photoUrl: "/images/team/dheeraj-kumar-sinha.webp",
+    frameTone: "gold",
+  },  
+  {
+    id: "f1",
+    name: "Dr. Chetan Barde",
+    role: "Fest Coordinator",
+    group: "Faculty",
+    photoUrl: "/images/team/chetan-barde.webp",
+    frameTone: "gold",
+  },
+  {
+    id: "f2",
+    name: "Dr. Om Prakash Singh",
+    role: "Faculty Coordinator of Technical Board",
+    group: "Faculty",
+    photoUrl: "/images/team/om-prakash-singh.webp",
+    frameTone: "gold",
+  },
+  {
+    id: "f4",
+    name: "Dr. Sanjay Kumar",
+    role: "Faculty Coordinator of Cultural Board",
+    group: "Faculty",
+    photoUrl: "/images/team/sanjay-kumar.webp",
+    frameTone: "gold",    
+  },
+  {
     id: "1",
     name: "Param Preet Singh",
     role: "Fest Coordinator",
-    department: "Core",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/dgvb5dthj/image/upload/v1797883376/parampreet_singh.jpg",
     frameTone: "gold",
@@ -76,7 +123,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     id: "2",
     name: "Yug Sharma",
     role: "General Secretary of Technical Board",
-    department: "Technical",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/dgvb5dthj/image/upload/v1797883375/yug.jpg",
     frameTone: "bronze",
@@ -89,7 +136,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     id: "3",
     name: "Suyash Shukla",
     role: "General Secretary of Cultural Board",
-    department: "Cultural",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/dgvb5dthj/image/upload/v1797883376/suyash.jpg",
 
@@ -104,7 +151,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     id: "4",
     name: "Devansh Choudhary",
     role: "Hospitality/Accommodation Lead",
-    department: "Hospitality/accommodation",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/dgvb5dthj/image/upload/v1798015731/HABAlmirah.jpg",
 
@@ -119,7 +166,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     id: "5",
     name: "Naman Singh",
     role: "Content Team Lead",
-    department: "Content",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/dgvb5dthj/image/upload/v1798015736/naman.jpg",
 
@@ -134,7 +181,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     id: "6",
     name: "Aditya Kumar singh Dora",
     role: "Social Media Lead",
-    department: "Social Media",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/dgvb5dthj/image/upload/v1798015742/dora.jpg",
 
@@ -148,9 +195,8 @@ const DEFAULT_MEMBERS: TeamMember[] = [
   {
     id: "7",
     name: "Yash Kumar",
-    role: "DevC Lead",
-    department: "Technical",
-    showInCore: false,
+    role: "Development Team",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/crvfuoej/image/upload/v1798121478/yash-kumar.jpg",
     frameTone: "bronze",
@@ -163,7 +209,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     id: "8",
     name: "Divyansh Mishra",
     role: "PR and Marketing Lead",
-    department: "PR and Marketing",
+    group: "Students",
     photoUrl:
       "https://res.cloudinary.com/crvfuoej/image/upload/v1798122207/SomeManInKurta.jpg",
     frameTone: "walnut",
@@ -174,89 +220,240 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     },
   },
   {
-    id: "9",
-    name: "Lokesh Jha",
-    role: "Design Team",
-    department: "Design",
-    photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/v1798123352/lokesh-jha.jpg",
-    frameTone: "bronze",
+    id: "14",
+    name: "Abhinav Kishan",
+    role: "Sponsorship Team Lead",
+    group: "Students",
+    photoUrl: "/images/team/abhinav-kishan.webp",
+    frameTone: "walnut",
     socials: {
-      email: "mailto:lokesh.250101087@iiitbh.ac.in",
-      linkedin: "https://www.linkedin.com/in/lokesh-kumar-jha-9a5768376/",
+      email: "mailto:abhinav.240101164@iiitbh.ac.in",
     },
   },
   {
-    id: "10",
-    name: "Lokesh Rajput",
-    role: "Design Team",
-    department: "Design",
-    photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/v1798124844/Lokesh-raju.png",
-    frameTone: "bronze",
+    id: "15",
+    name: "Shreyansh Diwakar",
+    role: "Social Media Lead",
+    group: "Students",
+    photoUrl: "/images/team/shreyansh-diwakar.webp",
+    frameTone: "walnut",
     socials: {
-      email: "mailto:lokesh.250101088@iiitbh.ac.in",
-      linkedin: "https://www.linkedin.com/in/lokesh-rajput-ba1938381",
+      email: "mailto:shreyansh.240101011@iiitbh.ac.in",
     },
   },
   {
-    id: "11",
-    name: "Himanshu Vikal",
-    role: "Design Team",
-    department: "Design",
-    photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/v1798123779/himanshu.heic",
+    id: "16",
+    name: "Sarwagya Dwivedi",
+    role: "Campus Ambassador Team",
+    group: "Students",
+    photoUrl: "/images/team/sarwagya-dwivedi.webp",
     frameTone: "bronze",
     socials: {
-      email: "mailto:himanshu.250101070@iiitbh.ac.in",
-      linkedin: "https://www.linkedin.com/in/himanshu-vikal-771950389/",
+      email: "mailto:sarvagya.240103103@iiitbh.ac.in",
     },
   },
   {
-    id: "12",
-    name: "Anurag Srivastav",
-    role: "Design Team",
-    department: "Design",
-    photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/v1798122328/anurag.heic",
+    id: "16",
+    name: "Sahil Kumar",
+    role: "Design Team Lead",
+    group: "Students",
+    photoUrl: "/images/team/sahil.jpeg",
     frameTone: "bronze",
     socials: {
-      email: "mailto:anurag.250103008@iiitbh.ac.in",
-      linkedin: "https://www.linkedin.com/in/anurag-srivastav-82832b340/",
+      email: "mailto:sarvagya.240103103@iiitbh.ac.in",
+      linkedin: "https://www.linkedin.com/in/kumar-sahil-sonal-0061bh",
     },
   },
-  {
-    id: "13",
-    name: "Bhavna Bansal",
-    role: "Design Team",
-    department: "Design",
-    photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/v1798123015/bhavna.heic",
-    frameTone: "bronze",
-    socials: {
-      email: "mailto:bhavna.250101048@iiitbh.ac.in",
-      linkedin: "https://www.linkedin.com/in/bhavna-bansal-029326389",
-    },
-  },
+
+
+    // It needs to be discussed with Enyugma Head if 2nd yr has to be added on Team Page,
+    // currently the scope of team page is till Team Leads Only.
+
+
+  // {
+  //   id: "9",
+  //   name: "Lokesh Jha",
+  //   role: "Design Team",
+  //   group: "Students",
+  //   photoUrl:
+  //     "https://res.cloudinary.com/crvfuoej/image/upload/v1798123352/lokesh-jha.jpg",
+  //   frameTone: "bronze",
+  //   socials: {
+  //     email: "mailto:lokesh.250101087@iiitbh.ac.in",
+  //     linkedin: "https://www.linkedin.com/in/lokesh-kumar-jha-9a5768376/",
+  //   },
+  // },
+  // {
+  //   id: "10",
+  //   name: "Lokesh Rajput",
+  //   role: "Design Team",
+  //   group: "Students",
+  //   photoUrl:
+  //     "https://res.cloudinary.com/crvfuoej/image/upload/v1798124844/Lokesh-raju.png",
+  //   frameTone: "bronze",
+  //   socials: {
+  //     email: "mailto:lokesh.250101088@iiitbh.ac.in",
+  //     linkedin: "https://www.linkedin.com/in/lokesh-rajput-ba1938381",
+  //   },
+  // },
+  // {
+  //   id: "11",
+  //   name: "Himanshu Vikal",
+  //   role: "Design Team",
+  //   group: "Students",
+  //   photoUrl:
+  //     "https://res.cloudinary.com/crvfuoej/image/upload/v1798123779/himanshu.heic",
+  //   frameTone: "bronze",
+  //   socials: {
+  //     email: "mailto:himanshu.250101070@iiitbh.ac.in",
+  //     linkedin: "https://www.linkedin.com/in/himanshu-vikal-771950389/",
+  //   },
+  // },
+  // {
+  //   id: "12",
+  //   name: "Anurag Srivastav",
+  //   role: "Design Team",
+  //   group: "Students",
+  //   photoUrl:
+  //     "https://res.cloudinary.com/crvfuoej/image/upload/v1798122328/anurag.heic",
+  //   frameTone: "bronze",
+  //   socials: {
+  //     email: "mailto:anurag.250103008@iiitbh.ac.in",
+  //     linkedin: "https://www.linkedin.com/in/anurag-srivastav-82832b340/",
+  //   },
+  // },
+  // {
+  //   id: "13",
+  //   name: "Bhavna Bansal",
+  //   role: "Design Team",
+  //   group: "Students",
+  //   photoUrl:
+  //     "https://res.cloudinary.com/crvfuoej/image/upload/v1798123015/bhavna.heic",
+  //   frameTone: "bronze",
+  //   socials: {
+  //     email: "mailto:bhavna.250101048@iiitbh.ac.in",
+  //     linkedin: "https://www.linkedin.com/in/bhavna-bansal-029326389",
+  //   },
+  // },
 ]
+
+const COLUMNS: Record<TeamGroup, string> = {
+  Director: "",
+  Faculty: "gap-x-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-6",
+  Students: "gap-x-10 sm:grid-cols-2 lg:grid-cols-3",
+}
+
+const VARIANTS: Partial<Record<TeamGroup, MemberCardProps["variant"]>> = {
+  Director: "feature",
+  Faculty: "compact",
+}
+
+interface MemberCardProps {
+  member: TeamMember
+  /** compact: four to a row. feature: name beside the portrait. */
+  variant?: "compact" | "feature"
+}
+
+function MemberCard({ member, variant }: MemberCardProps) {
+  const links = (
+    [
+      ["Email", member.socials?.email],
+      ["LinkedIn", member.socials?.linkedin],
+      ["GitHub", member.socials?.github],
+    ] as const
+  ).filter(([, href]) => href && href !== "#")
+
+  const feature = variant === "feature"
+  const nameSize = feature
+    ? "mt-4 text-3xl sm:mt-0 sm:text-5xl"
+    : variant === "compact"
+      ? "mt-4 text-3xl lg:text-2xl"
+      : "mt-4 text-3xl"
+
+  return (
+    <article
+      className={
+        feature
+          ? "sm:grid sm:grid-cols-2 sm:items-center sm:gap-x-10 lg:grid-cols-[calc((100%-4.5rem)/4)_1fr]"
+          : ""
+      }
+    >
+      <ArchFrame
+        wall={WALLS[member.frameTone ?? "gold"]}
+        className="border-4 border-haldi"
+      >
+        {member.photoUrl ? (
+          <img
+            src={optimizePhotoUrl(member.photoUrl)}
+            alt={member.name}
+            loading="eager"
+            decoding="async"
+            className="h-full w-full object-cover object-top"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="signpaint flex h-full w-full items-center justify-center pt-[12%] text-7xl"
+            style={
+              {
+                "--sign-ink": "#f9e9c0",
+                "--sign-shade": "#5a1420",
+              } as React.CSSProperties
+            }
+          >
+            {initials(member.name)}
+          </span>
+        )}
+      </ArchFrame>
+
+      <div>
+        <h3 className={`font-heading leading-tight text-haldi ${nameSize}`}>
+          {member.name}
+        </h3>
+        <p
+          className={`text-lg leading-snug ${feature ? "sm:mt-2 sm:text-2xl" : ""}`}
+        >
+          {member.role}
+        </p>
+
+        {links.length > 0 && (
+          <ul className="mt-2 flex gap-5 font-bold">
+            {links.map(([label, href]) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(href?.startsWith("http")
+                    ? { target: "_blank", rel: "noreferrer" }
+                    : {})}
+                  aria-label={`${member.name} on ${label}`}
+                  className="underline decoration-haldi decoration-2 underline-offset-4 hover:text-haldi"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </article>
+  )
+}
 
 export function TeamPage({
   members = DEFAULT_MEMBERS,
   onReturnToGate,
   onOpenEvents,
+  onOpenGlimpses,
+  onOpenSponsors,
 }: TeamPageProps) {
-  const [activeDept, setActiveDept] = useState<TeamDepartment>("Core")
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All")
 
-  const filtered = useMemo(() => {
-    if (activeDept === "Core") {
-      return members.filter(
-        (m) =>
-          m.showInCore !== false &&
-          (m.department === "Core" || CORE_LEAD_PATTERN.test(m.role))
-      )
-    }
-    return members.filter((m) => m.department === activeDept)
-  }, [activeDept, members])
+  const sections = SHOWS[filter]
+    .map((group) => ({
+      group,
+      people: members.filter((m) => m.group === group),
+    }))
+    .filter(({ people }) => people.length > 0)
 
   return (
     <div className="flex min-h-[100svh] w-full flex-col bg-neel-deep bg-[url(/textures/retro/indigo-jaal.webp)] bg-[length:240px] text-malai">
@@ -266,117 +463,75 @@ export function TeamPage({
         className="sticky top-0 z-30"
         items={[
           ...(onOpenEvents ? [{ label: "Events", onClick: onOpenEvents }] : []),
-          ...(onReturnToGate ? [{ label: "Gate", onClick: onReturnToGate }] : []),
+          ...(onReturnToGate
+            ? [{ label: "Gate", onClick: onReturnToGate }]
+            : []),
         ]}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 sm:py-14">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h1 className="signpaint text-6xl leading-[1.05] sm:text-7xl">
               Meet the team
             </h1>
-            <p className="mt-3 max-w-md text-lg leading-snug">
-              The builders, designers, curators and storytellers behind the
-              fest.
+            <p className="mt-3 max-w-xl text-lg leading-snug">
+              The faculty who guide the fest, and the students who build it.
             </p>
           </div>
 
           <div
             role="group"
-            aria-label="Filter by department"
-            className="flex max-w-sm flex-wrap gap-3 md:justify-end"
+            aria-label="Filter the team"
+            className="flex shrink-0 flex-wrap gap-3 lg:justify-end"
           >
-            {DEPARTMENTS.map((dept) => {
-              const isActive = dept === activeDept
-              return (
-                <button
-                  key={dept}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActiveDept(dept)}
-                  className={`plate ${isActive ? "" : "plate-malai"}`}
-                >
-                  {dept}
-                </button>
-              )
-            })}
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={f === filter}
+                onClick={() => setFilter(f)}
+                className={`plate ${f === filter ? "" : "plate-malai"}`}
+              >
+                {f}
+              </button>
+            ))}
           </div>
         </div>
 
-        {filtered.length === 0 && (
-          <p className="mt-16 text-xl">
-            No one is listed under {activeDept} yet. Choose another team to see
-            more members.
-          </p>
-        )}
-
-        <section
-          aria-label="Team members"
-          className="mt-12 grid grid-cols-1 gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {filtered.map((member) => {
-            const tone =
-              activeDept !== "Core" &&
-              member.showInCore !== false &&
-              CORE_LEAD_PATTERN.test(member.role)
-                ? "gold"
-                : (member.frameTone ?? "gold")
-            return (
-              <article key={member.id}>
-                <ArchFrame
-                  wall={WALLS[tone]}
-                  className="border-4 border-haldi"
-                >
-                  <img
-                    src={optimizePhotoUrl(member.photoUrl)}
-                    alt={member.name}
-                    loading="eager"
-                    decoding="async"
-                    className="h-full w-full object-cover object-top"
-                  />
-              </ArchFrame>
-
-              <h2 className="mt-4 font-heading text-3xl leading-tight text-haldi">
-                {member.name}
-              </h2>
-              <p className="text-lg leading-snug">{member.role}</p>
-
-              {member.socials && (
-                <ul className="mt-2 flex gap-5 font-bold">
-                  {(
-                    [
-                      ["Email", member.socials.email],
-                      ["LinkedIn", member.socials.linkedin],
-                      ["GitHub", member.socials.github],
-                    ] as const
-                  )
-                    .filter(([, href]) => href && href !== "#")
-                    .map(([label, href]) => (
-                      <li key={label}>
-                        <a
-                          href={href}
-                          {...(href?.startsWith("http")
-                            ? { target: "_blank", rel: "noreferrer" }
-                            : {})}
-                          aria-label={`${member.name} on ${label}`}
-                          className="underline decoration-haldi decoration-2 underline-offset-4 hover:text-haldi"
-                        >
-                          {label}
-                        </a>
-                      </li>
-                    ))}
-                </ul>
-              )}
-              </article>
-            )
-          })}
-        </section>
+        {sections.map(({ group, people }, i) => (
+          <section
+            key={group}
+            aria-labelledby={`team-${group}`}
+            className={i === 0 ? "mt-12" : "mt-16 sm:mt-20"}
+          >
+            {i > 0 && (
+              <div aria-hidden="true" className="manjusha-strip mb-10" />
+            )}
+            <h2
+              id={`team-${group}`}
+              className="font-heading text-4xl leading-tight sm:text-5xl"
+            >
+              {group}
+            </h2>
+            <div className={`mt-6 grid grid-cols-1 gap-y-14 ${COLUMNS[group]}`}>
+              {people.map((member) => (
+                <MemberCard
+                  key={member.id}
+                  member={member}
+                  variant={VARIANTS[group]}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
       </main>
 
       <Footer
         onReturnToGate={onReturnToGate}
         onOpenEvents={onOpenEvents}
+        onOpenGlimpses={onOpenGlimpses}
+        onOpenSponsors={onOpenSponsors}
         onOpenTeam={() => {
           const reduced = window.matchMedia(
             "(prefers-reduced-motion: reduce)"

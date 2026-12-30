@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react"
 import { EventPoster } from "@/components/EventPosterArt"
-import { TopBar } from "@/components/TopBar"
 import { REGISTER_URL } from "@/data/exhibition"
 
 export interface FramedEventPoster {
@@ -25,7 +24,6 @@ interface EventPosterCarouselProps {
   initialIndex?: number
   onActiveChange?: (event: FramedEventPoster, index: number) => void
   onReturnToGate?: () => void
-  onOpenTeam?: () => void
 }
 
 const FRAME_STYLES: Record<
@@ -54,7 +52,6 @@ export function EventPosterCarousel({
   initialIndex = 0,
   onActiveChange,
   onReturnToGate,
-  onOpenTeam,
 }: EventPosterCarouselProps) {
   const count = events.length
   const clampedInitial =
@@ -92,14 +89,14 @@ export function EventPosterCarousel({
   }
 
   const handleWheel = (e: React.WheelEvent<HTMLElement>) => {
-    const dominant =
-      Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
-    if (Math.abs(dominant) < 2) return
+    // Up and down belong to the page; only a sideways swipe turns the posters
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+    if (Math.abs(e.deltaX) < 2) return
 
     const now = performance.now()
     if (now < wheelLockUntilRef.current) return
 
-    wheelAccumRef.current += dominant
+    wheelAccumRef.current += e.deltaX
     if (Math.abs(wheelAccumRef.current) < 38) return
 
     const dir = wheelAccumRef.current > 0 ? 1 : -1
@@ -109,10 +106,10 @@ export function EventPosterCarousel({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    if (e.key === "ArrowRight") {
       e.preventDefault()
       goTo(safeIndex + 1)
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    } else if (e.key === "ArrowLeft") {
       e.preventDefault()
       goTo(safeIndex - 1)
     } else if (e.key === "Escape") {
@@ -156,20 +153,8 @@ export function EventPosterCarousel({
       onKeyDown={handleKeyDown}
       aria-roledescription="carousel"
       aria-label="Events"
-      className="flex h-[100svh] max-h-[100svh] w-full flex-col overflow-hidden bg-katha bg-[url(/textures/retro/patchwork.webp)] bg-cover bg-center text-katha-deep outline-none select-none"
+      className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-katha bg-[url(/textures/retro/patchwork.webp)] bg-cover bg-center text-katha-deep outline-none select-none"
     >
-      <TopBar
-        navLabel="Main"
-        register
-        className="z-30 shrink-0"
-        items={[
-          ...(onOpenTeam ? [{ label: "Team", onClick: onOpenTeam }] : []),
-          ...(onReturnToGate
-            ? [{ label: "Gate", onClick: onReturnToGate }]
-            : []),
-        ]}
-      />
-
       {/* Ochre panel laid over the patchwork */}
       <div className="events-panel mx-3 my-3 flex min-h-0 flex-1 flex-col items-center border-[5px] border-katha bg-haldi bg-[repeating-conic-gradient(from_0deg_at_50%_38%,#f2b021_0_5deg,#efab1e_5deg_10deg)] px-3 pt-2 pb-2 outline-3 -outline-offset-[11px] outline-katha sm:mx-12 sm:my-6 sm:px-8 sm:pt-4">
         <div className="events-head flex w-full max-w-6xl shrink-0 items-baseline justify-between gap-4 px-2">

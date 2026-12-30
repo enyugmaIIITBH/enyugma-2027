@@ -3,7 +3,9 @@ import { FOOTER_LINKS, REGISTER_URL } from "@/data/exhibition"
 interface FooterProps {
   onReturnToGate?: () => void
   onOpenEvents?: () => void
+  onOpenGlimpses?: () => void
   onOpenTeam?: () => void
+  onOpenSponsors?: () => void
 }
 
 interface FooterLinkItem {
@@ -89,18 +91,25 @@ function FooterLink({ item }: { item: FooterLinkItem }) {
 export function Footer({
   onReturnToGate,
   onOpenEvents,
+  onOpenGlimpses,
   onOpenTeam,
+  onOpenSponsors,
 }: FooterProps) {
   const navigateLinks: FooterLinkItem[] = [
     { label: "The Gate", onClick: onReturnToGate },
     { label: "Events", onClick: onOpenEvents },
+    { label: "Past Glimpses", onClick: onOpenGlimpses },
     { label: "Team", onClick: onOpenTeam },
-    { label: "Schedule", href: FOOTER_LINKS.schedule || undefined },
+    // { label: "Schedule", href: FOOTER_LINKS.schedule || undefined },
   ]
 
   const connectLinks: FooterLinkItem[] = [
-    { label: "Contact Us", href: FOOTER_LINKS.contact },
-    { label: "Sponsorship", href: FOOTER_LINKS.sponsorship },
+    { label: "Contact Us", href: FOOTER_LINKS.contact, onClick: onOpenSponsors, },
+    {
+      label: "Past Sponsors",
+      onClick: onOpenSponsors,
+      href: FOOTER_LINKS.sponsorship,
+    },
   ]
 
   return (

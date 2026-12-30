@@ -283,6 +283,66 @@
       100% repeat-x;
   }
 
+  /* The events page: events fill the first screen under the sticky top bar */
+  .fest-section {
+    scroll-margin-top: var(--topbar-h);
+  }
+  /* These open with a painted border of their own; tuck it behind the bar's */
+  .fest-section:has(> .manjusha-strip) {
+    scroll-margin-top: calc(var(--topbar-h) - 16px);
+  }
+  .fest-events {
+    height: calc(100svh - var(--topbar-h));
+  }
+
+  /* Square cells, sized from the quilt's own width */
+  .quilt {
+    container-type: inline-size;
+  }
+  .quilt-grid {
+    --cols: 4;
+    --gap: 6px;
+    display: grid;
+    grid-auto-flow: dense;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols));
+    gap: var(--gap);
+  }
+  @media (min-width: 768px) {
+    .quilt-grid {
+      --cols: 8;
+      --gap: 8px;
+    }
+  }
+
+  /* Running stitch around each photo in the quilt */
+  .quilt-photo::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 2px dashed rgb(249 233 192 / 0.85);
+    pointer-events: none;
+  }
+
+  .photo-dialog {
+    margin: auto;
+    max-width: min(94vw, 72rem);
+    max-height: none;
+    overflow: visible;
+    background: none;
+  }
+  .photo-dialog::backdrop {
+    background: rgb(53 9 15 / 0.88);
+  }
+
+  /* Ticket stub with a bite out of each side */
+  .contact-ticket {
+    mask:
+      radial-gradient(circle at 0 50%, #0000 9px, #000 9.5px),
+      radial-gradient(circle at 100% 50%, #0000 9px, #000 9.5px);
+    mask-composite: intersect;
+  }
+
   /* Top bar: clears notches, and shrinks on narrow or short (sideways) phones */
   .topbar {
     --bar-pad: 0.75rem;
@@ -396,6 +456,24 @@
   outline: 3px solid #fff3d4;
   outline-offset: 3px;
   box-shadow: 0 0 0 3px #35090f;
+}
+
+/* Height of the top bar with its painted border, kept in step with .topbar-row */
+:root {
+  --topbar-h: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+@media (min-width: 640px) {
+  :root {
+    --topbar-h: calc(5rem + env(safe-area-inset-top, 0px));
+  }
+}
+@media (max-height: 480px) {
+  :root {
+    --topbar-h: calc(3rem + 10px + env(safe-area-inset-top, 0px));
+  }
+  .fest-more {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

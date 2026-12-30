@@ -19,7 +19,7 @@ export const PAST_EVENT_PAINTINGS: PastEventPainting[] = [
   {
     id: "glimpse-01",
     slotLabel: "Frame 01",
-    title: "Pro Nite",
+    title: "Star Night",
     year: "2025",
     imageUrl: '/images/1.jpg',
     side: "left",
@@ -37,7 +37,7 @@ export const PAST_EVENT_PAINTINGS: PastEventPainting[] = [
   {
     id: "glimpse-03",
     slotLabel: "Frame 03",
-    title: "Lab Hours",
+    title: "CAD contest",
     year: "2024",
     imageUrl: '/images/3.jpg',
     side: "right",
@@ -55,7 +55,7 @@ export const PAST_EVENT_PAINTINGS: PastEventPainting[] = [
   {
     id: "glimpse-05",
     slotLabel: "Frame 05",
-    title: "Guitar Hero",
+    title: "Star Night",
     year: "2023",
     imageUrl: "/images/5.jpg",
     side: "left",

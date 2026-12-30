@@ -27,10 +27,8 @@ import { GateOverlay } from "@/components/GateOverlay"
 import { AlleyIntroTexts } from "@/components/AlleyIntroTexts"
 import { WalkHints } from "@/components/WalkHints"
 import { SanctuaryPreloader } from "@/components/SanctuaryLoader"
-import {
-  EventPosterCarousel,
-  type FramedEventPoster,
-} from "@/components/eventpage"
+import type { FramedEventPoster } from "@/components/eventpage"
+import { FestPage, type FestSection } from "@/components/FestPage"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { TeamPage } from "./components/teampage"
 import { FILM_STOP, WALK_END, WALK_VH, type FilmState } from "@/lib/walk"
@@ -39,6 +37,11 @@ export function App() {
   const [gatePhase, setGatePhase] = useState<GatePhase>("closed")
   const [showEventPage, setShowEventPage] = useState(false)
   const [showTeamPage, setShowTeamPage] = useState(false)
+  /** Where on the events page to arrive, and whether through the corridor */
+  const [festEntry, setFestEntry] = useState<{
+    section: FestSection
+    walkedIn: boolean
+  }>({ section: "events", walkedIn: false })
   const [isLoaderMounted, setIsLoaderMounted] = useState(true)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [forceReady, setForceReady] = useState(false)
@@ -173,7 +176,10 @@ export function App() {
       if (filmState === "waiting" && nextScroll >= FILM_STOP - 0.004) {
         setFilmState("playing")
       }
-      if (nextScroll >= WALK_END) setShowEventPage(true)
+      if (nextScroll >= WALK_END) {
+        setFestEntry({ section: "events", walkedIn: true })
+        setShowEventPage(true)
+      }
     }
 
     window.addEventListener("scroll", updateProgressFromScroll, {
@@ -273,10 +279,15 @@ export function App() {
     setScrollProgress(0)
   }, [])
 
-  const handleOpenEvents = useCallback(() => {
+  const openFest = useCallback((section: FestSection) => {
+    setFestEntry({ section, walkedIn: false })
     setShowTeamPage(false)
     setShowEventPage(true)
   }, [])
+
+  const handleOpenEvents = useCallback(() => openFest("events"), [openFest])
+  const handleOpenGlimpses = useCallback(() => openFest("glimpses"), [openFest])
+  const handleOpenSponsors = useCallback(() => openFest("sponsors"), [openFest])
 
   const handleOpenTeam = useCallback(() => {
     setShowEventPage(false)
@@ -299,6 +310,8 @@ export function App() {
         <TeamPage
           onReturnToGate={handleReturnToGate}
           onOpenEvents={handleOpenEvents}
+          onOpenGlimpses={handleOpenGlimpses}
+          onOpenSponsors={handleOpenSponsors}
         />
       </main>
     )
@@ -307,8 +320,10 @@ export function App() {
   if (showEventPage) {
     return (
       <main className="min-h-[100svh] w-full animate-in bg-katha-deep duration-700 fade-in">
-        <EventPosterCarousel
+        <FestPage
           events={framedEvents}
+          initialSection={festEntry.section}
+          walkedIn={festEntry.walkedIn}
           onReturnToGate={handleReturnToGate}
           onOpenTeam={handleOpenTeam}
         />
