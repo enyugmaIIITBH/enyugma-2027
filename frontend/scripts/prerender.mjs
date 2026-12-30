@@ -15,6 +15,9 @@ const { render, headFor, sitemap, PAGES, ROUTES } = await import(
 const HEAD = /<!--seo-->[\s\S]*?<!--\/seo-->/
 const BOOT = /<!--boot-->[\s\S]*?<!--\/boot-->/
 const ROOT = '<div id="root"></div>'
+// Without JavaScript nothing would ever clear the loading screen
+const NO_JS =
+  "<noscript><style>#boot-preloader{display:none!important}</style></noscript>"
 
 const template = await readFile(resolve(dist, "index.html"), "utf8")
 for (const [name, found] of [
@@ -28,8 +31,9 @@ for (const [name, found] of [
 for (const route of ROUTES) {
   const isGate = route === "gate"
   // Function replacements, so a "$" in the content is left alone
+  const head = isGate ? `${headFor(route)}\n    ${NO_JS}` : headFor(route)
   let page = template
-    .replace(HEAD, () => headFor(route))
+    .replace(HEAD, () => head)
     .replace(ROOT, () =>
       isGate
         ? `<div id="root">${render(route)}</div>`
