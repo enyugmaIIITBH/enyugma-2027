@@ -238,7 +238,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     name: "Abhinav Kishan",
     role: "Sponsorship Team Lead",
     group: "Students",
-    photoUrl: "/images/team/abhinav-kishan.webp",
+    // photoUrl: "/images/team/abhinav-kishan.webp",
     frameTone: "walnut",
     socials: {
       email: "mailto:abhinav.240101164@iiitbh.ac.in",
